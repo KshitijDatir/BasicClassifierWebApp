@@ -42,7 +42,8 @@ router.post('/upload', upload.single('image'), async (req, res) => {
       processingTime,
       filename: req.file.filename,
       originalName: req.file.originalname,
-      imageUrl: `/uploads/${req.file.filename}`
+      imageUrl: `/uploads/${req.file.filename}`,
+      details: classificationResult.details || {}
     });
 
   } catch (error) {
