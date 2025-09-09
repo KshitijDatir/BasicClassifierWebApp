@@ -17,7 +17,6 @@ class ClassificationService {
       // Process image and get basic statistics
       const imageBuffer = await sharp(imagePath)
         .resize(224, 224)
-        .rgb()
         .raw()
         .toBuffer();
 
@@ -35,13 +34,16 @@ class ClassificationService {
   // Simple heuristic classification - replace with actual ML model
   async simpleClassification(imageBuffer) {
     // Calculate average RGB values from raw buffer
+    // Sharp returns RGBA by default (4 channels), so we need to handle that
     let totalRed = 0, totalGreen = 0, totalBlue = 0;
-    const pixelCount = imageBuffer.length / 3;
+    const channels = 4; // RGBA
+    const pixelCount = imageBuffer.length / channels;
     
-    for (let i = 0; i < imageBuffer.length; i += 3) {
+    for (let i = 0; i < imageBuffer.length; i += channels) {
       totalRed += imageBuffer[i];
       totalGreen += imageBuffer[i + 1];
       totalBlue += imageBuffer[i + 2];
+      // Skip alpha channel (imageBuffer[i + 3])
     }
     
     // Simple heuristics based on color properties
@@ -76,10 +78,11 @@ class ClassificationService {
 
   calculateVarianceFromBuffer(imageBuffer, avgRed, avgGreen, avgBlue) {
     let variance = 0;
-    const pixelCount = imageBuffer.length / 3;
+    const channels = 4; // RGBA
+    const pixelCount = imageBuffer.length / channels;
     const overallAvg = (avgRed + avgGreen + avgBlue) / 3;
     
-    for (let i = 0; i < imageBuffer.length; i += 3) {
+    for (let i = 0; i < imageBuffer.length; i += channels) {
       const pixelAvg = (imageBuffer[i] + imageBuffer[i + 1] + imageBuffer[i + 2]) / 3;
       variance += Math.pow(pixelAvg - overallAvg, 2);
     }
